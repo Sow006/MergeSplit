@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="description" content="Split PDF free online. Extract specific pages or split all pages. No upload needed."/>
+  <title>Split PDF Free Online — FileTools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="shared.css"/>
+  <style>
+    .mode-tabs{display:flex;gap:10px;margin-bottom:24px;flex-wrap:wrap}
+    .mtab{padding:11px 22px;border-radius:100px;border:2px solid var(--border);background:var(--white);color:var(--muted);font-family:var(--fd);font-size:14px;font-weight:700;cursor:pointer;transition:all .2s}
+    .mtab:hover{border-color:var(--pink-light);color:var(--pink)}
+    .mtab.on{background:var(--pink);border-color:var(--pink);color:#fff}
+    .mode-panel{display:none}.mode-panel.active{display:block}
+    .result-item{display:flex;align-items:center;gap:14px;background:var(--white);border:2px solid var(--border);border-radius:var(--r);padding:14px 18px;margin-bottom:10px}
+    .ri-icon{font-size:22px}.ri-name{font-family:var(--fd);font-size:14px;font-weight:700;color:var(--text);flex:1}
+    .ri-size{font-size:12px;color:var(--muted);font-weight:600}
+    .btn-dl-sm{background:var(--pink);color:#fff;border:none;font-family:var(--fd);font-size:13px;font-weight:800;padding:8px 18px;border-radius:100px;cursor:pointer;transition:transform .15s;flex-shrink:0}
+    .btn-dl-sm:hover{transform:scale(1.05)}
+  </style>
+</head>
+<body>
+<nav><div class="nav-inner">
+  <a href="index.html" class="logo">&#128196; File<span>Tools</span></a>
+  <a href="index.html" class="nav-back">&#8592; All tools</a>
+</div></nav>
+
+<div class="page">
+  <div class="page-header">
+    <div class="page-chip" style="background:var(--pink-light);color:var(--pink)">&#9986; PDF Tool</div>
+    <h1>Split PDF</h1>
+    <p class="page-sub">Extract specific pages from your PDF, or split every page into its own file. All done in your browser — private and free.</p>
+  </div>
+
+  <div class="dropzone" id="dz" onclick="document.getElementById('fi').click()"
+    ondragover="ev(event,'drag')" ondragleave="ev(event,'')" ondrop="onDrop(event)">
+    <span class="dz-emoji">&#9986;</span>
+    <div class="dz-title">Drop your PDF here</div>
+    <div class="dz-hint">Click to browse and select a PDF file</div>
+    <span class="dz-btn" style="background:var(--pink);color:#fff">Choose PDF</span>
+  </div>
+  <input type="file" id="fi" accept=".pdf,application/pdf" style="display:none" onchange="loadPDF(this.files[0])"/>
+
+  <div class="settings-card" id="sc" style="display:none">
+    <h3>&#9881; Split options</h3>
+    <p id="pdfInfo" style="font-size:14px;color:var(--muted);font-family:var(--fd);font-weight:600;margin-bottom:20px">—</p>
+    <div class="mode-tabs">
+      <button class="mtab on" id="tab-ex" onclick="setMode(this,'extract')">&#128203; Extract specific pages</button>
+      <button class="mtab" id="tab-all" onclick="setMode(this,'all')">&#9986; Split every page</button>
+    </div>
+    <div class="mode-panel active" id="panel-extract">
+      <div class="setting-row">
+        <span class="setting-label">Pages</span>
+        <input type="text" id="pageRange" placeholder="e.g. 1, 3, 5-8, 10" style="flex:1"/>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:6px">Use commas to separate pages. Use a dash for ranges. First page = 1.</p>
+    </div>
+    <div class="mode-panel" id="panel-all">
+      <p style="font-size:14px;color:var(--muted);line-height:1.65">Each page in your PDF will become its own separate PDF file. Download them all at once as a ZIP.</p>
+    </div>
+    <button class="btn-action" style="background:var(--pink);color:#fff;box-shadow:0 4px 20px rgba(236,72,153,0.3)" onclick="splitPDF()">
+      &#9986; Split PDF
+    </button>
+  </div>
+
+  <div id="results" style="display:none;margin-top:24px">
+    <h3 id="resultsTitle" style="font-family:var(--fd);font-size:17px;font-weight:800;color:var(--text);margin-bottom:16px">Result files</h3>
+    <div id="resultList"></div>
+    <button class="btn-action" id="dlAllBtn" style="background:var(--pink);color:#fff;box-shadow:0 4px 20px rgba(236,72,153,0.3);margin-top:8px">
+      &#11015; Download All as ZIP
+    </button>
+  </div>
+
+  <div class="ad-slot"><span>&#128083; Advertisement — AdSense goes here</span></div>
+
+  <div class="info-grid">
+    <div class="info-card"><span class="ii">&#128274;</span><h4>100% Private</h4><p>Your PDF is split locally. Nothing is uploaded to any server ever.</p></div>
+    <div class="info-card"><span class="ii">&#127919;</span><h4>Flexible ranges</h4><p>Extract exactly the pages you need using ranges like 1-3, 5, 8-12.</p></div>
+    <div class="info-card"><span class="ii">&#128230;</span><h4>ZIP download</h4><p>Download all split pages in one go as a convenient ZIP file.</p></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://unpkg.com/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+let pdfFile=null,totalPages=0,mode='extract',splitRes=[];
+function ev(e,cls){e.preventDefault();document.getElementById('dz').className='dropzone'+(cls?' '+cls:'');}
+function onDrop(e){e.preventDefault();ev(e,'');const f=e.dataTransfer.files[0];if(f)loadPDF(f);}
+function setMode(btn,m){mode=m;document.querySelectorAll('.mtab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');document.querySelectorAll('.mode-panel').forEach(p=>p.classList.remove('active'));document.getElementById('panel-'+m).classList.add('active');}
+async function loadPDF(f){pdfFile=f;const b=await f.arrayBuffer();const{PDFDocument}=PDFLib;const doc=await PDFDocument.load(b);totalPages=doc.getPageCount();document.getElementById('pdfInfo').textContent=`${f.name} · ${totalPages} pages · ${(f.size/1048576).toFixed(2)} MB`;document.getElementById('sc').style.display='block';}
+function parseRange(str,total){const ps=new Set();str.split(',').forEach(p=>{p=p.trim();if(p.includes('-')){const[a,b]=p.split('-').map(n=>parseInt(n.trim()));for(let i=a;i<=Math.min(b,total);i++)if(i>=1)ps.add(i);}else{const n=parseInt(p);if(n>=1&&n<=total)ps.add(n);}});return[...ps].sort((a,b)=>a-b);}
+async function splitPDF(){
+  if(!pdfFile)return;
+  const btn=document.querySelector('[onclick="splitPDF()"]');btn.textContent='Splitting…';btn.disabled=true;
+  const{PDFDocument}=PDFLib;const src=await PDFDocument.load(await pdfFile.arrayBuffer());splitRes=[];
+  let sets=mode==='extract'?[{name:'extracted.pdf',pages:parseRange(document.getElementById('pageRange').value,totalPages)}]:Array.from({length:totalPages},(_,i)=>({name:`page-${i+1}.pdf`,pages:[i+1]}));
+  for(const s of sets){const d=await PDFDocument.create();const cp=await d.copyPages(src,s.pages.map(p=>p-1));cp.forEach(p=>d.addPage(p));const bytes=await d.save();splitRes.push({name:s.name,bytes,size:bytes.length});}
+  renderResults();btn.textContent='&#9986; Split PDF';btn.disabled=false;
+}
+function renderResults(){
+  const list=document.getElementById('resultList');list.innerHTML='';
+  splitRes.forEach((r,i)=>{const el=document.createElement('div');el.className='result-item';el.innerHTML=`<span class="ri-icon">&#128196;</span><span class="ri-name">${r.name}</span><span class="ri-size">${(r.size/1024).toFixed(1)} KB</span><button class="btn-dl-sm" onclick="dlOne(${i})">&#11015; Download</button>`;list.appendChild(el);});
+  document.getElementById('resultsTitle').textContent=`${splitRes.length} file${splitRes.length>1?'s':''} ready to download`;
+  document.getElementById('results').style.display='block';
+  document.getElementById('dlAllBtn').onclick=async()=>{
+    if(splitRes.length===1){dlOne(0);return;}
+    const zip=new JSZip();splitRes.forEach(r=>zip.file(r.name,r.bytes));
+    const blob=await zip.generateAsync({type:'blob'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='split-pages.zip';a.click();
+  };
+}
+function dlOne(i){const r=splitRes[i];const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.bytes],{type:'application/pdf'}));a.download=r.name;a.click();}
+</script>
+</body></html>

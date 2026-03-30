@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="description" content="Merge PDF files free online. Combine multiple PDFs into one. No upload, works in your browser, no sign-up needed."/>
+  <title>Merge PDF Files Free — FileTools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="shared.css"/>
+</head>
+<body>
+<nav><div class="nav-inner">
+  <a href="index.html" class="logo">&#128196; File<span>Tools</span></a>
+  <a href="index.html" class="nav-back">&#8592; All tools</a>
+</div></nav>
+
+<div class="page">
+  <div class="page-header">
+    <div class="page-chip" style="background:var(--blue-light);color:var(--blue)">&#128196; PDF Tool</div>
+    <h1>Merge PDF Files</h1>
+    <p class="page-sub">Add your PDFs, drag to put them in the right order, then click the big Merge button. Done in seconds — your files never leave your device.</p>
+  </div>
+
+  <div class="dropzone" id="dz" onclick="document.getElementById('fi').click()"
+    ondragover="ev(event,'drag')" ondragleave="ev(event,'')" ondrop="onDrop(event)">
+    <span class="dz-emoji">&#128196;</span>
+    <div class="dz-title">Drop your PDFs here</div>
+    <div class="dz-hint">Or click to browse your files — add as many as you need</div>
+    <span class="dz-btn" style="background:var(--blue);color:#fff">Choose PDF files</span>
+  </div>
+  <input type="file" id="fi" accept=".pdf,application/pdf" multiple style="display:none" onchange="addFiles(this.files)"/>
+
+  <div class="file-list" id="fileList"></div>
+
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:8px">
+    <button class="btn-action" id="mergeBtn" onclick="mergePDFs()" disabled
+      style="background:var(--blue);color:#fff;box-shadow:0 4px 20px rgba(65,113,245,0.3)">
+      &#128279; Merge PDFs
+    </button>
+    <button class="btn-ghost-sm" onclick="clearAll()" style="margin-top:0">Clear all</button>
+  </div>
+
+  <div class="progress-wrap" id="pw">
+    <div class="progress-label" id="pl">Merging your PDFs…</div>
+    <div class="progress-bar"><div class="progress-fill" id="pf" style="background:var(--blue)"></div></div>
+  </div>
+
+  <div class="success-box" id="sb">
+    <span class="success-icon">&#127881;</span>
+    <h3>PDFs merged successfully!</h3>
+    <p id="sm">Your merged PDF is ready.</p>
+    <button class="btn-download" id="dlBtn">&#11015; Download Merged PDF</button>
+  </div>
+
+  <div class="ad-slot"><span>&#128083; Advertisement — AdSense goes here</span></div>
+
+  <div class="info-grid">
+    <div class="info-card"><span class="ii">&#128274;</span><h4>100% Private</h4><p>Your PDFs are merged in your browser. Nothing is ever uploaded to any server.</p></div>
+    <div class="info-card"><span class="ii">&#128260;</span><h4>Reorder easily</h4><p>Drag and drop the files to set exactly the order you want before merging.</p></div>
+    <div class="info-card"><span class="ii">&#128032;</span><h4>No limits</h4><p>Merge as many PDFs as you want, completely free. No sign-up required.</p></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script>
+let files = [], mergedBytes = null;
+function ev(e, cls) { e.preventDefault(); document.getElementById('dz').className = 'dropzone' + (cls ? ' ' + cls : ''); }
+function onDrop(e) { e.preventDefault(); ev(e, ''); addFiles([...e.dataTransfer.files].filter(f => f.type === 'application/pdf')); }
+function addFiles(newFiles) { [...newFiles].forEach(f => { if (f.type === 'application/pdf') files.push(f); }); render(); }
+function clearAll() { files = []; render(); }
+function render() {
+  const list = document.getElementById('fileList');
+  list.innerHTML = '';
+  files.forEach((f, i) => {
+    const el = document.createElement('div'); el.className = 'file-item'; el.draggable = true;
+    el.innerHTML = `<span class="fi-drag">&#8942;&#8942;</span><span class="fi-icon">&#128196;</span><span class="fi-name">${f.name}</span><span class="fi-size">${(f.size/1024/1024).toFixed(2)} MB</span><button class="fi-remove" onclick="files.splice(${i},1);render()">&#215;</button>`;
+    el.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', i));
+    el.addEventListener('dragover', e => e.preventDefault());
+    el.addEventListener('drop', e => { e.preventDefault(); const from = +e.dataTransfer.getData('text/plain'); const moved = files.splice(from,1)[0]; files.splice(i,0,moved); render(); });
+    list.appendChild(el);
+  });
+  document.getElementById('mergeBtn').disabled = files.length < 2;
+  document.getElementById('sb').style.display = 'none';
+}
+async function mergePDFs() {
+  const pw = document.getElementById('pw'), pf = document.getElementById('pf'), pl = document.getElementById('pl');
+  pw.style.display = 'block'; document.getElementById('mergeBtn').disabled = true;
+  try {
+    const { PDFDocument } = PDFLib; const merged = await PDFDocument.create();
+    for (let i = 0; i < files.length; i++) {
+      pl.textContent = `Processing file ${i+1} of ${files.length}…`; pf.style.width = Math.round(i/files.length*80)+'%';
+      const doc = await PDFDocument.load(await files[i].arrayBuffer());
+      const pages = await merged.copyPages(doc, doc.getPageIndices());
+      pages.forEach(p => merged.addPage(p));
+    }
+    pl.textContent = 'Finalising…'; pf.style.width = '100%';
+    mergedBytes = await merged.save();
+    setTimeout(() => {
+      pw.style.display = 'none'; const sb = document.getElementById('sb'); sb.style.display = 'block';
+      document.getElementById('sm').textContent = `Merged ${files.length} files — ${(mergedBytes.length/1024/1024).toFixed(2)} MB total.`;
+      document.getElementById('dlBtn').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([mergedBytes],{type:'application/pdf'})); a.download = 'merged.pdf'; a.click(); };
+      document.getElementById('mergeBtn').disabled = false;
+    }, 400);
+  } catch(err) { pl.textContent = 'Something went wrong: ' + err.message; document.getElementById('mergeBtn').disabled = false; }
+}
+</script>
+</body></html>

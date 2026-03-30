@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="description" content="PDF to Word and Word to PDF converter free online. Extract text from PDF or convert text to PDF. No upload needed."/>
+  <title>PDF ↔ Word Converter Free — FileTools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="shared.css"/>
+  <style>
+    .big-tabs{display:flex;gap:0;background:var(--bg2);border:2px solid var(--border);border-radius:100px;padding:4px;margin-bottom:36px;max-width:500px}
+    .btab{flex:1;padding:12px 20px;border-radius:100px;border:none;background:transparent;color:var(--muted);font-family:var(--fd);font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;text-align:center}
+    .btab.on{background:var(--white);color:var(--text);box-shadow:var(--shadow-sm)}
+    .tool-panel{display:none}.tool-panel.active{display:block}
+    textarea{width:100%;min-height:200px;background:var(--bg);border:2px solid var(--border);border-radius:var(--r);color:var(--text);font-family:var(--fb);font-size:14px;padding:16px;outline:none;resize:vertical;line-height:1.6;transition:border-color .2s}
+    textarea:focus{border-color:var(--teal)}
+  </style>
+</head>
+<body>
+<nav><div class="nav-inner">
+  <a href="index.html" class="logo">&#128196; File<span>Tools</span></a>
+  <a href="index.html" class="nav-back">&#8592; All tools</a>
+</div></nav>
+
+<div class="page">
+  <div class="page-header">
+    <div class="page-chip" style="background:var(--teal-light);color:var(--teal)">&#128203; Converter</div>
+    <h1>PDF ↔ Word</h1>
+    <p class="page-sub">Extract all text from a PDF into an editable file, or convert your Word document or typed text into a clean PDF. Choose a direction below.</p>
+  </div>
+
+  <div class="big-tabs">
+    <button class="btab on" id="tab-p2w" onclick="switchTab('p2w')">&#128196; PDF → Text</button>
+    <button class="btab" id="tab-w2p" onclick="switchTab('w2p')">&#128203; Text → PDF</button>
+  </div>
+
+  <!-- PDF to Text -->
+  <div class="tool-panel active" id="panel-p2w">
+    <div class="dropzone" id="dz-p2w" onclick="document.getElementById('pdfFi').click()"
+      ondragover="ev(event,'dz-p2w','drag')" ondragleave="ev(event,'dz-p2w','')" ondrop="dropP(event)">
+      <span class="dz-emoji">&#128196;</span>
+      <div class="dz-title">Drop your PDF here</div>
+      <div class="dz-hint">We'll extract all the text from it</div>
+      <span class="dz-btn" style="background:var(--teal);color:#fff">Choose PDF</span>
+    </div>
+    <input type="file" id="pdfFi" accept=".pdf,application/pdf" style="display:none" onchange="extractPDF(this.files[0])"/>
+
+    <div class="warning-box" style="margin-top:20px">
+      <strong>&#9432; Good to know</strong>
+      This tool extracts all text from your PDF perfectly. Full layout preservation (tables, columns, images) requires server-side processing — for that, tools like Adobe Acrobat work well. This gives you the plain text content instantly, privately, for free.
+    </div>
+
+    <div id="res-p2w" style="display:none;margin-top:20px">
+      <h3 style="font-family:var(--fd);font-size:16px;font-weight:800;color:var(--text);margin-bottom:12px">&#10003; Text extracted — edit and download</h3>
+      <textarea id="extractedText" placeholder="Extracted text appears here…"></textarea>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn-action" style="background:var(--teal);color:#fff;box-shadow:0 4px 20px rgba(0,191,166,0.3);margin-top:0" onclick="dlTxt()">&#11015; Download .txt</button>
+        <button class="btn-ghost-sm" style="margin-top:0" onclick="navigator.clipboard.writeText(document.getElementById('extractedText').value)">&#128203; Copy text</button>
+        <button class="btn-ghost-sm" style="margin-top:0" onclick="document.getElementById('res-p2w').style.display='none';document.getElementById('pdfFi').value=''">Try another</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Text to PDF -->
+  <div class="tool-panel" id="panel-w2p">
+    <div class="settings-card" style="margin-top:0">
+      <h3>&#128195; Type or paste your content</h3>
+      <textarea id="w2pText" placeholder="Paste or type your text here. We'll convert it to a clean, downloadable PDF…"></textarea>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:16px">
+        <div class="setting-row" style="margin-bottom:0">
+          <span class="setting-label">Font size</span>
+          <input type="number" value="12" min="8" max="36" id="fontSize" style="width:70px;text-align:center"/>
+          <span style="font-size:13px;color:var(--muted);font-weight:600">pt</span>
+        </div>
+        <div class="setting-row" style="margin-bottom:0">
+          <span class="setting-label">Margin</span>
+          <input type="number" value="48" min="0" max="120" id="pdfMg" style="width:70px;text-align:center"/>
+          <span style="font-size:13px;color:var(--muted);font-weight:600">px</span>
+        </div>
+      </div>
+      <button class="btn-action" style="background:var(--purple);color:#fff;box-shadow:0 4px 20px rgba(139,92,246,0.3)" onclick="textToPDF()">
+        &#128195; Convert to PDF
+      </button>
+    </div>
+
+    <div class="settings-card" style="margin-top:20px">
+      <h3>&#128196; Or upload a .docx Word file</h3>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:20px">We'll extract the text and convert it to PDF instantly.</p>
+      <div class="dropzone" id="dz-docx" onclick="document.getElementById('docxFi').click()" style="padding:32px 20px">
+        <span class="dz-emoji" style="font-size:36px">&#128203;</span>
+        <div class="dz-title" style="font-size:16px">Drop your .docx file here</div>
+        <div class="dz-hint">or click to browse</div>
+        <span class="dz-btn" style="background:var(--purple);color:#fff">Choose .docx</span>
+      </div>
+      <input type="file" id="docxFi" accept=".docx" style="display:none" onchange="docxToPDF(this.files[0])"/>
+    </div>
+
+    <div class="success-box" id="sb-w2p">
+      <span class="success-icon">&#127881;</span>
+      <h3>PDF ready!</h3>
+      <p id="w2pInfo"></p>
+      <button class="btn-download" id="dlPdfBtn">&#11015; Download PDF</button>
+    </div>
+  </div>
+
+  <div class="ad-slot"><span>&#128083; Advertisement — AdSense goes here</span></div>
+
+  <div class="info-grid">
+    <div class="info-card"><span class="ii">&#128274;</span><h4>100% Private</h4><p>Your files are processed in your browser. Nothing is ever uploaded.</p></div>
+    <div class="info-card"><span class="ii">&#9889;</span><h4>Instant results</h4><p>Text extraction and PDF creation happen in seconds right in your browser.</p></div>
+    <div class="info-card"><span class="ii">&#128032;</span><h4>Always free</h4><p>No limits, no accounts, no payment. Just upload and convert.</p></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js"></script>
+<script>
+if(typeof pdfjsLib!=='undefined') pdfjsLib.GlobalWorkerOptions.workerSrc='https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
+function switchTab(t){
+  ['p2w','w2p'].forEach(id=>{document.getElementById('panel-'+id).classList.remove('active');document.getElementById('tab-'+id).classList.remove('on');});
+  document.getElementById('panel-'+t).classList.add('active');document.getElementById('tab-'+t).classList.add('on');
+}
+function ev(e,id,cls){e.preventDefault();document.getElementById(id).className='dropzone'+(cls?' '+cls:'');}
+async function dropP(e){e.preventDefault();ev(e,'dz-p2w','');const f=e.dataTransfer.files[0];if(f)extractPDF(f);}
+async function extractPDF(file){
+  if(!file)return;const ab=await file.arrayBuffer();
+  const pdf=await pdfjsLib.getDocument({data:ab}).promise;let text='';
+  for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i);const c=await page.getTextContent();text+=c.items.map(x=>x.str).join(' ')+'\n\n';}
+  document.getElementById('extractedText').value=text.trim();document.getElementById('res-p2w').style.display='block';
+}
+function dlTxt(){const b=new Blob([document.getElementById('extractedText').value],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='extracted.txt';a.click();}
+
+async function textToPDF(){const t=document.getElementById('w2pText').value.trim();if(!t)return;const bytes=await buildPDF(t,parseInt(document.getElementById('fontSize').value)||12,parseInt(document.getElementById('pdfMg').value)||48);showPDF(bytes,'document.pdf');}
+async function docxToPDF(file){if(!file)return;const r=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});const bytes=await buildPDF(r.value,12,48);showPDF(bytes,file.name.replace('.docx','.pdf'));}
+async function buildPDF(text,fs,mg){
+  const{PDFDocument,StandardFonts,PageSizes}=PDFLib;const pdf=await PDFDocument.create();
+  const font=await pdf.embedFont(StandardFonts.Helvetica);const[pw,ph]=PageSizes.A4;
+  const maxW=pw-mg*2,lh=fs*1.4;const words=text.split(/\s+/);let lines=[],line='';
+  for(const w of words){const test=line?line+' '+w:w;if(font.widthOfTextAtSize(test,fs)>maxW&&line){lines.push(line);line=w;}else line=test;if(line.endsWith('\n')){lines.push(line.trim());line='';}}
+  if(line)lines.push(line);
+  let page=pdf.addPage([pw,ph]),y=ph-mg;
+  for(const l of lines){if(y<mg+lh){page=pdf.addPage([pw,ph]);y=ph-mg;}page.drawText(l||' ',{x:mg,y,size:fs,font,color:PDFLib.rgb(0.1,0.1,0.1)});y-=lh;}
+  return await pdf.save();
+}
+function showPDF(bytes,name){
+  const sb=document.getElementById('sb-w2p');sb.style.display='block';
+  document.getElementById('w2pInfo').textContent=`${name} · ${(bytes.length/1024).toFixed(1)} KB`;
+  document.getElementById('dlPdfBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));a.download=name;a.click();};
+}
+</script>
+</body></html>

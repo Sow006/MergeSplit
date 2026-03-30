@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="description" content="Compress images free online. Reduce JPG, PNG, WebP to a target KB or MB. No upload — works in your browser."/>
+  <title>Compress Image Free Online — FileTools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="shared.css"/>
+  <style>
+    .compare{display:none;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+    .compare.show{display:grid}
+    .cmp-box{background:var(--white);border:2px solid var(--border);border-radius:var(--r2);overflow:hidden}
+    .cmp-head{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:2px solid var(--border);background:var(--bg)}
+    .cmp-label{font-family:var(--fd);font-size:13px;font-weight:800;color:var(--muted)}
+    .cmp-size{font-family:var(--fd);font-size:14px;font-weight:900;color:var(--text)}
+    .cmp-img{width:100%;max-height:240px;object-fit:contain;display:block;background:var(--bg2);padding:8px}
+    .saving{display:inline-flex;align-items:center;gap:8px;background:var(--green-light);border:2px solid #86efac;border-radius:100px;padding:8px 20px;font-family:var(--fd);font-size:14px;font-weight:800;color:#15803d;margin-top:14px}
+    @media(max-width:600px){.compare{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<nav><div class="nav-inner">
+  <a href="index.html" class="logo">&#128196; File<span>Tools</span></a>
+  <a href="index.html" class="nav-back">&#8592; All tools</a>
+</div></nav>
+
+<div class="page">
+  <div class="page-header">
+    <div class="page-chip" style="background:var(--coral-light);color:var(--coral)">&#128247; Image Tool</div>
+    <h1>Compress Image</h1>
+    <p class="page-sub">Make your images smaller without ruining the quality. Set a target size in KB — we'll find the best quality automatically. JPG, PNG and WebP supported.</p>
+  </div>
+
+  <div class="dropzone" id="dz" onclick="document.getElementById('fi').click()"
+    ondragover="ev(event,'drag')" ondragleave="ev(event,'')" ondrop="onDrop(event)">
+    <span class="dz-emoji">&#128247;</span>
+    <div class="dz-title">Drop your image here</div>
+    <div class="dz-hint">JPG, PNG or WebP — click to browse</div>
+    <span class="dz-btn" style="background:var(--coral);color:#fff">Choose Image</span>
+  </div>
+  <input type="file" id="fi" accept="image/jpeg,image/png,image/webp" style="display:none" onchange="loadImg(this.files[0])"/>
+
+  <div class="settings-card" id="sc" style="display:none">
+    <h3>&#9881; Compression settings</h3>
+    <div class="setting-row">
+      <span class="setting-label">Quality</span>
+      <input type="range" id="qual" min="1" max="100" value="75"
+        oninput="document.getElementById('qv').textContent=this.value+'%'"/>
+      <span class="setting-val" id="qv">75%</span>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Target size</span>
+      <input type="number" id="targetKB" placeholder="e.g. 150" min="1" style="width:110px"/>
+      <span style="font-size:13px;color:var(--muted);font-weight:600">KB &nbsp;(optional — overrides quality slider)</span>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Save as</span>
+      <div class="tgl-group" id="fmtG">
+        <button class="tgl on" onclick="setFmt(this,'jpeg')">JPG</button>
+        <button class="tgl" onclick="setFmt(this,'png')">PNG</button>
+        <button class="tgl" onclick="setFmt(this,'webp')">WebP</button>
+      </div>
+    </div>
+    <button class="btn-action" style="background:var(--coral);color:#fff;box-shadow:0 4px 20px rgba(255,107,107,0.3)" onclick="compress()">
+      &#128247; Compress Image
+    </button>
+  </div>
+
+  <div class="compare" id="cmp">
+    <div class="cmp-box">
+      <div class="cmp-head"><span class="cmp-label">&#128247; Original</span><span class="cmp-size" id="origSz">—</span></div>
+      <img class="cmp-img" id="origImg" alt="Original image"/>
+    </div>
+    <div class="cmp-box">
+      <div class="cmp-head"><span class="cmp-label">&#10024; Compressed</span><span class="cmp-size" id="compSz">—</span></div>
+      <img class="cmp-img" id="compImg" alt="Compressed image"/>
+    </div>
+  </div>
+
+  <div id="savingWrap" style="display:none">
+    <div class="saving" id="savingBadge">&#127881; Saved — calculating…</div>
+  </div>
+
+  <div id="dlWrap" style="display:none;margin-top:16px;display:none;gap:12px;flex-wrap:wrap">
+    <button class="btn-download" id="dlBtn">&#11015; Download Compressed Image</button>
+    <button class="btn-ghost-sm" onclick="reset()" style="margin-top:0">Try another image</button>
+  </div>
+
+  <div class="ad-slot"><span>&#128083; Advertisement — AdSense goes here</span></div>
+
+  <div class="info-grid">
+    <div class="info-card"><span class="ii">&#127919;</span><h4>Hit a specific size</h4><p>Type a target KB and we'll automatically find the best quality to match it.</p></div>
+    <div class="info-card"><span class="ii">&#128274;</span><h4>100% Private</h4><p>Your image is compressed locally using your browser. Never uploaded anywhere.</p></div>
+    <div class="info-card"><span class="ii">&#128260;</span><h4>See before & after</h4><p>Compare the original and compressed image side by side before downloading.</p></div>
+  </div>
+</div>
+
+<script>
+let origFile = null, fmt = 'jpeg', blob = null;
+function ev(e, cls) { e.preventDefault(); document.getElementById('dz').className = 'dropzone' + (cls?' '+cls:''); }
+function onDrop(e) { e.preventDefault(); ev(e,''); const f=e.dataTransfer.files[0]; if(f&&f.type.startsWith('image/')) loadImg(f); }
+function setFmt(btn,f) { document.querySelectorAll('#fmtG .tgl').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); fmt=f; }
+
+function loadImg(file) {
+  origFile=file;
+  const url=URL.createObjectURL(file);
+  document.getElementById('origImg').src=url;
+  document.getElementById('origSz').textContent=fmtSz(file.size);
+  document.getElementById('sc').style.display='block';
+  document.getElementById('cmp').classList.add('show');
+  document.getElementById('compImg').src=url;
+  document.getElementById('compSz').textContent='—';
+}
+
+function fmtSz(b) { return b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(2)+' MB'; }
+
+async function compress() {
+  if(!origFile) return;
+  const tkb=parseFloat(document.getElementById('targetKB').value);
+  const q=parseFloat(document.getElementById('qual').value)/100;
+  const img=new Image(); img.src=URL.createObjectURL(origFile);
+  await new Promise(r=>img.onload=r);
+  const c=document.createElement('canvas'); c.width=img.naturalWidth; c.height=img.naturalHeight;
+  c.getContext('2d').drawImage(img,0,0);
+  blob = tkb&&tkb>0 ? await toTarget(c,tkb*1024) : await toBlob(c,q);
+  const url=URL.createObjectURL(blob);
+  document.getElementById('compImg').src=url;
+  document.getElementById('compSz').textContent=fmtSz(blob.size);
+  const saved=origFile.size-blob.size;
+  const pct=((saved/origFile.size)*100).toFixed(1);
+  document.getElementById('savingWrap').style.display='block';
+  document.getElementById('savingBadge').textContent=`&#127881; ${pct}% smaller — saved ${fmtSz(Math.max(0,saved))}`;
+  const dw=document.getElementById('dlWrap'); dw.style.display='flex';
+  document.getElementById('dlBtn').onclick=()=>{ const a=document.createElement('a'); a.href=url; a.download=origFile.name.replace(/\.[^.]+$/,'')+'_compressed.'+(fmt==='jpeg'?'jpg':fmt); a.click(); };
+}
+
+function toBlob(c,q) { return new Promise(r=>c.toBlob(b=>r(b),'image/'+fmt,q)); }
+async function toTarget(c,tb) {
+  let lo=0.01,hi=1,best=null;
+  for(let i=0;i<16;i++) { const mid=(lo+hi)/2; const b=await toBlob(c,mid); if(b.size<=tb){best=b;lo=mid;}else hi=mid; if(hi-lo<0.005)break; }
+  return best||toBlob(c,0.1);
+}
+function reset() { origFile=null;blob=null; document.getElementById('sc').style.display='none'; document.getElementById('cmp').classList.remove('show'); document.getElementById('dlWrap').style.display='none'; document.getElementById('savingWrap').style.display='none'; document.getElementById('fi').value=''; }
+</script>
+</body></html>

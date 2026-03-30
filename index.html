@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="description" content="FileTools — Free online tools to merge PDF, compress images, convert PDF to Word, split PDF and more. No sign-up. Works in your browser."/>
+  <meta name="keywords" content="merge pdf free, compress image online, pdf to word, word to pdf, split pdf, image compressor"/>
+  <title>FileTools — Free PDF & Image Tools, Simple & Fast</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Nunito+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --white:#ffffff;
+      --bg:#f5f7ff;
+      --bg2:#eef1fb;
+      --text:#1e2140;
+      --muted:#6b7299;
+      --border:#dde2f5;
+      --blue:#4171f5;
+      --blue-light:#e8eeff;
+      --blue-mid:#c5d0ff;
+      --coral:#ff6b6b;
+      --coral-light:#fff0f0;
+      --teal:#00bfa6;
+      --teal-light:#e0faf6;
+      --purple:#8b5cf6;
+      --purple-light:#f0ebff;
+      --amber:#f59e0b;
+      --amber-light:#fffbeb;
+      --green:#22c55e;
+      --green-light:#f0fdf4;
+      --pink:#ec4899;
+      --pink-light:#fdf2f8;
+      --shadow-sm:0 1px 4px rgba(65,113,245,0.08),0 2px 12px rgba(65,113,245,0.06);
+      --shadow:0 4px 20px rgba(65,113,245,0.1),0 1px 4px rgba(65,113,245,0.06);
+      --shadow-lg:0 12px 40px rgba(65,113,245,0.15),0 2px 8px rgba(65,113,245,0.08);
+      --r:16px;--r2:24px;--r3:32px;
+      --fd:'Nunito',sans-serif;
+      --fb:'Nunito Sans',sans-serif;
+    }
+    html{scroll-behavior:smooth}
+    body{font-family:var(--fb);background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+
+    /* ── NAV ── */
+    nav{
+      background:var(--white);
+      border-bottom:1px solid var(--border);
+      position:sticky;top:0;z-index:100;
+      box-shadow:var(--shadow-sm);
+    }
+    .nav-inner{
+      max-width:1140px;margin:0 auto;
+      padding:0 28px;height:68px;
+      display:flex;align-items:center;gap:32px;
+    }
+    .logo{
+      font-family:var(--fd);font-weight:900;font-size:22px;
+      color:var(--text);letter-spacing:-0.5px;flex-shrink:0;
+    }
+    .logo span{color:var(--blue)}
+    .nav-links{display:flex;gap:6px;list-style:none;flex:1}
+    .nav-links a{
+      font-size:14px;font-weight:600;color:var(--muted);
+      padding:7px 14px;border-radius:100px;
+      transition:background .15s,color .15s;
+    }
+    .nav-links a:hover{background:var(--blue-light);color:var(--blue)}
+    .nav-ham{display:none;background:none;border:none;font-size:24px;color:var(--text);cursor:pointer;margin-left:auto}
+
+    /* ── HERO ── */
+    .hero{
+      padding:80px 28px 64px;
+      text-align:center;
+      background:linear-gradient(180deg,var(--white) 0%,var(--bg) 100%);
+      position:relative;overflow:hidden;
+    }
+    .hero::before{
+      content:'';position:absolute;
+      width:800px;height:800px;border-radius:50%;
+      background:radial-gradient(circle,rgba(65,113,245,0.07) 0%,transparent 70%);
+      top:-300px;left:50%;transform:translateX(-50%);
+      pointer-events:none;
+    }
+    .hero-inner{position:relative;max-width:680px;margin:0 auto}
+    .hero-chip{
+      display:inline-flex;align-items:center;gap:8px;
+      background:var(--blue-light);color:var(--blue);
+      font-family:var(--fd);font-weight:700;font-size:13px;
+      padding:8px 20px;border-radius:100px;
+      margin-bottom:28px;border:1.5px solid var(--blue-mid);
+    }
+    .chip-dot{width:8px;height:8px;border-radius:50%;background:var(--blue);animation:blink 2s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+    .hero h1{
+      font-family:var(--fd);font-size:clamp(36px,6vw,68px);
+      font-weight:900;line-height:1.08;letter-spacing:-2px;
+      color:var(--text);margin-bottom:20px;
+    }
+    .hero h1 .accent{color:var(--blue)}
+    .hero-sub{
+      font-size:18px;color:var(--muted);
+      max-width:520px;margin:0 auto 40px;line-height:1.65;
+    }
+    .hero-pills{
+      display:flex;flex-wrap:wrap;justify-content:center;gap:10px;
+      margin-bottom:48px;
+    }
+    .pill{
+      display:inline-flex;align-items:center;gap:7px;
+      background:var(--white);border:1.5px solid var(--border);
+      border-radius:100px;padding:9px 18px;
+      font-family:var(--fd);font-size:13px;font-weight:700;color:var(--muted);
+      box-shadow:var(--shadow-sm);
+      transition:border-color .2s,color .2s,transform .2s;
+    }
+    .pill:hover{border-color:var(--blue);color:var(--blue);transform:translateY(-2px)}
+    .pill-icon{font-size:16px}
+    .hero-stats{
+      display:flex;justify-content:center;gap:48px;
+      padding-top:40px;border-top:1px solid var(--border);
+    }
+    .stat strong{display:block;font-family:var(--fd);font-size:32px;font-weight:900;color:var(--blue);letter-spacing:-1px}
+    .stat span{font-size:13px;color:var(--muted);font-weight:600}
+
+    /* ── TOOLS SECTION ── */
+    .section{padding:72px 28px}
+    .section-alt{background:var(--white)}
+    .container{max-width:1140px;margin:0 auto}
+    .section-eyebrow{font-family:var(--fd);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--blue);margin-bottom:10px}
+    .section-title{font-family:var(--fd);font-size:clamp(24px,3.5vw,40px);font-weight:900;letter-spacing:-1px;color:var(--text);margin-bottom:10px}
+    .section-sub{font-size:16px;color:var(--muted);margin-bottom:52px;max-width:500px;line-height:1.65}
+
+    .tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+
+    .tool-card{
+      background:var(--white);border:2px solid var(--border);
+      border-radius:var(--r2);padding:32px 28px 28px;
+      display:block;
+      transition:transform .22s,box-shadow .22s,border-color .22s;
+      position:relative;overflow:hidden;
+    }
+    .tool-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg);border-color:transparent}
+
+    .tool-card.c-blue:hover{border-color:var(--blue)}
+    .tool-card.c-coral:hover{border-color:var(--coral)}
+    .tool-card.c-teal:hover{border-color:var(--teal)}
+    .tool-card.c-purple:hover{border-color:var(--purple)}
+    .tool-card.c-pink:hover{border-color:var(--pink)}
+    .tool-card.c-amber:hover{border-color:var(--amber)}
+
+    .tool-icon-wrap{
+      width:64px;height:64px;border-radius:18px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:28px;margin-bottom:20px;
+      transition:transform .22s;
+    }
+    .tool-card:hover .tool-icon-wrap{transform:scale(1.1) rotate(-4deg)}
+    .c-blue  .tool-icon-wrap{background:var(--blue-light)}
+    .c-coral .tool-icon-wrap{background:var(--coral-light)}
+    .c-teal  .tool-icon-wrap{background:var(--teal-light)}
+    .c-purple .tool-icon-wrap{background:var(--purple-light)}
+    .c-pink  .tool-icon-wrap{background:var(--pink-light)}
+    .c-amber .tool-icon-wrap{background:var(--amber-light)}
+
+    .tool-card h3{font-family:var(--fd);font-size:19px;font-weight:800;color:var(--text);margin-bottom:8px}
+    .tool-card p{font-size:14px;color:var(--muted);line-height:1.65;margin-bottom:20px}
+
+    .tool-cta{
+      display:inline-flex;align-items:center;gap:6px;
+      font-family:var(--fd);font-size:13px;font-weight:800;
+      padding:9px 18px;border-radius:100px;
+      transition:transform .15s,gap .15s;
+    }
+    .tool-card:hover .tool-cta{gap:10px}
+    .c-blue   .tool-cta{background:var(--blue-light);color:var(--blue)}
+    .c-coral  .tool-cta{background:var(--coral-light);color:var(--coral)}
+    .c-teal   .tool-cta{background:var(--teal-light);color:var(--teal)}
+    .c-purple .tool-cta{background:var(--purple-light);color:var(--purple)}
+    .c-pink   .tool-cta{background:var(--pink-light);color:var(--pink)}
+    .c-amber  .tool-cta{background:var(--amber-light);color:var(--amber)}
+
+    .tool-badge{
+      position:absolute;top:18px;right:18px;
+      font-family:var(--fd);font-size:10px;font-weight:800;
+      letter-spacing:0.5px;text-transform:uppercase;
+      padding:5px 12px;border-radius:100px;
+    }
+    .badge-hot{background:#fff0f0;color:var(--coral)}
+    .badge-new{background:var(--green-light);color:var(--green)}
+
+    /* ── HOW IT WORKS ── */
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:48px}
+    .step{text-align:center;padding:32px 24px;background:var(--white);border-radius:var(--r2);border:2px solid var(--border)}
+    .step-num{
+      width:56px;height:56px;border-radius:50%;
+      background:var(--blue-light);color:var(--blue);
+      font-family:var(--fd);font-size:22px;font-weight:900;
+      display:flex;align-items:center;justify-content:center;
+      margin:0 auto 20px;
+    }
+    .step h4{font-family:var(--fd);font-size:18px;font-weight:800;color:var(--text);margin-bottom:8px}
+    .step p{font-size:14px;color:var(--muted);line-height:1.65}
+
+    /* ── TRUST SECTION ── */
+    .trust-strip{
+      background:var(--blue);
+      padding:40px 28px;color:var(--white);text-align:center;
+    }
+    .trust-strip h2{font-family:var(--fd);font-size:24px;font-weight:900;margin-bottom:24px;letter-spacing:-0.5px}
+    .trust-items{display:flex;justify-content:center;flex-wrap:wrap;gap:32px}
+    .trust-item{display:flex;align-items:center;gap:10px;font-family:var(--fd);font-size:14px;font-weight:700;opacity:.92}
+    .trust-item .ti{font-size:20px}
+
+    /* ── AD SLOT ── */
+    .ad-slot{
+      border:2px dashed var(--border);border-radius:var(--r2);
+      min-height:100px;display:flex;align-items:center;justify-content:center;
+      color:var(--muted);font-size:13px;font-weight:600;
+      background:var(--white);margin:0 0 40px;
+    }
+
+    /* ── NEWSLETTER ── */
+    .newsletter{
+      background:linear-gradient(135deg,var(--blue-light) 0%,var(--purple-light) 100%);
+      border:2px solid var(--blue-mid);border-radius:var(--r3);
+      padding:56px 40px;text-align:center;
+    }
+    .newsletter h2{font-family:var(--fd);font-size:28px;font-weight:900;color:var(--text);margin-bottom:10px;letter-spacing:-0.5px}
+    .newsletter p{font-size:15px;color:var(--muted);margin-bottom:28px}
+    .nl-form{display:flex;gap:10px;max-width:440px;margin:0 auto}
+    .nl-form input{
+      flex:1;padding:14px 20px;
+      background:var(--white);border:2px solid var(--border);border-radius:100px;
+      font-family:var(--fb);font-size:14px;color:var(--text);outline:none;
+      transition:border-color .2s;
+    }
+    .nl-form input:focus{border-color:var(--blue)}
+    .nl-form button{
+      padding:14px 24px;background:var(--blue);color:#fff;
+      font-family:var(--fd);font-weight:800;font-size:14px;
+      border:none;border-radius:100px;cursor:pointer;
+      transition:transform .2s,box-shadow .2s;white-space:nowrap;
+    }
+    .nl-form button:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(65,113,245,0.35)}
+    .nl-note{font-size:12px;color:var(--muted);margin-top:12px}
+
+    /* ── FOOTER ── */
+    footer{background:var(--text);color:rgba(255,255,255,0.6);padding:60px 28px 28px}
+    .footer-inner{max-width:1140px;margin:0 auto}
+    .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:48px}
+    .footer-brand .logo{color:var(--white);margin-bottom:14px;font-size:20px}
+    .footer-brand .logo span{color:#7ca3ff}
+    .footer-brand p{font-size:13px;line-height:1.7;max-width:260px}
+    .footer-col h4{font-family:var(--fd);font-size:13px;font-weight:800;color:#fff;margin-bottom:16px}
+    .footer-col ul{list-style:none}
+    .footer-col li{margin-bottom:10px}
+    .footer-col a{font-size:13px;transition:color .2s}
+    .footer-col a:hover{color:#7ca3ff}
+    .footer-bottom{border-top:1px solid rgba(255,255,255,0.1);padding-top:24px;display:flex;justify-content:space-between;font-size:12px;flex-wrap:wrap;gap:10px}
+
+    /* ── REVEAL ── */
+    .reveal{opacity:0;transform:translateY(28px);transition:opacity .55s ease,transform .55s ease}
+    .reveal.visible{opacity:1;transform:none}
+    .rd1{transition-delay:.06s}.rd2{transition-delay:.12s}.rd3{transition-delay:.18s}
+    .rd4{transition-delay:.06s}.rd5{transition-delay:.12s}.rd6{transition-delay:.18s}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:880px){
+      .tool-grid{grid-template-columns:1fr 1fr}
+      .steps{grid-template-columns:1fr;gap:16px}
+      .footer-grid{grid-template-columns:1fr 1fr;gap:24px}
+      .nav-links{display:none}
+      .nav-links.open{display:flex;flex-direction:column;position:absolute;top:68px;left:0;right:0;background:var(--white);border-bottom:1px solid var(--border);padding:16px 28px;gap:4px;box-shadow:var(--shadow)}
+      .nav-ham{display:block}
+      .hero-stats{gap:24px}
+    }
+    @media(max-width:560px){
+      .tool-grid{grid-template-columns:1fr}
+      .footer-grid{grid-template-columns:1fr}
+      .hero h1{letter-spacing:-1px}
+      .nl-form{flex-direction:column}
+      .hero-stats{flex-direction:column;gap:16px;align-items:center}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="logo">&#128196; File<span>Tools</span></a>
+    <ul class="nav-links" id="navlinks">
+      <li><a href="merge-pdf.html">Merge PDF</a></li>
+      <li><a href="compress-image.html">Compress Image</a></li>
+      <li><a href="pdf-to-word.html">PDF ↔ Word</a></li>
+      <li><a href="split-pdf.html">Split PDF</a></li>
+      <li><a href="image-to-pdf.html">Image to PDF</a></li>
+    </ul>
+    <button class="nav-ham" onclick="document.getElementById('navlinks').classList.toggle('open')">&#9776;</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-chip"><div class="chip-dot"></div> Free forever · No sign-up · No file uploads</div>
+    <h1>File tools that are<br><span class="accent">actually simple.</span></h1>
+    <p class="hero-sub">Merge PDFs, compress images, convert documents — done in seconds. Everything works right in your browser, completely free.</p>
+    <div class="hero-pills">
+      <a href="merge-pdf.html" class="pill"><span class="pill-icon">&#128196;</span> Merge PDF</a>
+      <a href="compress-image.html" class="pill"><span class="pill-icon">&#128247;</span> Compress Image</a>
+      <a href="pdf-to-word.html" class="pill"><span class="pill-icon">&#128203;</span> PDF to Word</a>
+      <a href="split-pdf.html" class="pill"><span class="pill-icon">&#9986;</span> Split PDF</a>
+      <a href="image-to-pdf.html" class="pill"><span class="pill-icon">&#128444;</span> Image to PDF</a>
+      <a href="word-to-pdf.html" class="pill"><span class="pill-icon">&#128195;</span> Word to PDF</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><strong>6</strong><span>Free tools</span></div>
+      <div class="stat"><strong>0 KB</strong><span>Uploaded to server</span></div>
+      <div class="stat"><strong>100%</strong><span>Free, always</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- TOOLS GRID -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-eyebrow">All tools</div>
+      <h2 class="section-title">Pick a tool and get started</h2>
+      <p class="section-sub">Just drop your file, choose your settings, and download. That's it — no forms, no accounts, no waiting.</p>
+    </div>
+    <div class="tool-grid">
+
+      <a href="merge-pdf.html" class="tool-card c-blue reveal rd1">
+        <span class="tool-badge badge-hot">&#128293; Most used</span>
+        <div class="tool-icon-wrap">&#128196;</div>
+        <h3>Merge PDF</h3>
+        <p>Combine 2 or more PDF files into one. Drag to set the order, then click merge.</p>
+        <span class="tool-cta">Use tool &rarr;</span>
+      </a>
+
+      <a href="compress-image.html" class="tool-card c-coral reveal rd2">
+        <span class="tool-badge badge-hot">&#128293; Popular</span>
+        <div class="tool-icon-wrap">&#128247;</div>
+        <h3>Compress Image</h3>
+        <p>Make images smaller — set a target size in KB or MB. JPG, PNG and WebP supported.</p>
+        <span class="tool-cta">Use tool &rarr;</span>
+      </a>
+
+      <a href="pdf-to-word.html" class="tool-card c-teal reveal rd3">
+        <div class="tool-icon-wrap">&#128203;</div>
+        <h3>PDF to Word</h3>
+        <p>Extract text from any PDF into an editable document. Fast and private.</p>
+        <span class="tool-cta">Use tool &rarr;</span>
+      </a>
+
+      <a href="word-to-pdf.html" class="tool-card c-purple reveal rd4">
+        <div class="tool-icon-wrap">&#128195;</div>
+        <h3>Word to PDF</h3>
+        <p>Convert your Word or text document into a clean, downloadable PDF file.</p>
+        <span class="tool-cta">Use tool &rarr;</span>
+      </a>
+
+      <a href="split-pdf.html" class="tool-card c-pink reveal rd5">
+        <span class="tool-badge badge-new">&#10024; New</span>
+        <div class="tool-icon-wrap">&#9986;</div>
+        <h3>Split PDF</h3>
+        <p>Pull out specific pages from a PDF, or split every page into its own file.</p>
+        <span class="tool-cta">Use tool &rarr;</span>
+      </a>
+
+      <a href="image-to-pdf.html" class="tool-card c-amber reveal rd6">
+        <div class="tool-icon-wrap">&#128444;</div>
+        <h3>Image to PDF</h3>
+        <p>Turn one or more images into a PDF. Great for scanning documents with your phone.</p>
+        <span class="tool-cta">Use tool &rarr;</span>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- AD SLOT -->
+<div class="container" style="padding:0 28px">
+  <div class="ad-slot">&#128083; Advertisement — AdSense code goes here after approval</div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section">
+  <div class="container">
+    <div class="reveal" style="text-align:center">
+      <div class="section-eyebrow">How it works</div>
+      <h2 class="section-title">Ready in 3 simple steps</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal rd1">
+        <div class="step-num">1</div>
+        <h4>&#128196; Drop your file</h4>
+        <p>Click the upload area or drag your file in. PDF, JPG, PNG, DOCX — we handle them all.</p>
+      </div>
+      <div class="step reveal rd2">
+        <div class="step-num">2</div>
+        <h4>&#9881; Choose settings</h4>
+        <p>Pick quality, page range, output format — whatever you need. Everything is clearly labelled.</p>
+      </div>
+      <div class="step reveal rd3">
+        <div class="step-num">3</div>
+        <h4>&#11015; Download instantly</h4>
+        <p>Your file is ready immediately. Click download and you're done. Nothing is saved or stored.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST STRIP -->
+<div class="trust-strip">
+  <h2>Why people love FileTools</h2>
+  <div class="trust-items">
+    <div class="trust-item"><span class="ti">&#128274;</span> Your files never leave your device</div>
+    <div class="trust-item"><span class="ti">&#128313;</span> No account or sign-up needed</div>
+    <div class="trust-item"><span class="ti">&#127775;</span> Free to use, unlimited times</div>
+    <div class="trust-item"><span class="ti">&#9889;</span> Works on any device or browser</div>
+  </div>
+</div>
+
+<!-- NEWSLETTER -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="newsletter reveal">
+      <h2>Get notified when we add new tools</h2>
+      <p>We're adding more tools every month. Drop your email and we'll let you know.</p>
+      <form class="nl-form" onsubmit="handleSub(event)">
+        <input type="email" placeholder="your@email.com" required/>
+        <button type="submit">Notify me</button>
+      </form>
+      <p class="nl-note">No spam. Unsubscribe any time. We hate junk email too.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo">&#128196; File<span>Tools</span></div>
+        <p>Free browser-based file tools. Your files are processed locally — we never see them.</p>
+      </div>
+      <div class="footer-col">
+        <h4>PDF Tools</h4>
+        <ul>
+          <li><a href="merge-pdf.html">Merge PDF</a></li>
+          <li><a href="split-pdf.html">Split PDF</a></li>
+          <li><a href="pdf-to-word.html">PDF to Word</a></li>
+          <li><a href="word-to-pdf.html">Word to PDF</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Image Tools</h4>
+        <ul>
+          <li><a href="compress-image.html">Compress Image</a></li>
+          <li><a href="image-to-pdf.html">Image to PDF</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Site</h4>
+        <ul>
+          <li><a href="about.html">About</a></li>
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 FileTools. Free forever.</span>
+      <span>Your files stay on your device. Always.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+const obs = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible') }), {threshold:.1});
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+function handleSub(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  btn.textContent = "You're on the list!";
+  btn.style.background = '#22c55e';
+  e.target.reset();
+  setTimeout(() => { btn.textContent = 'Notify me'; btn.style.background = ''; }, 3000);
+}
+</script>
+</body>
+</html>

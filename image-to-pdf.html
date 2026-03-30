@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <meta name="description" content="Convert images to PDF free online. JPG, PNG, WebP to PDF. No upload — works in your browser."/>
+  <title>Image to PDF Free — FileTools</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="shared.css"/>
+  <style>
+    .img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:20px}
+    .thumb{position:relative;background:var(--white);border:2px solid var(--border);border-radius:var(--r);overflow:hidden;aspect-ratio:1}
+    .thumb img{width:100%;height:100%;object-fit:cover}
+    .thumb-rm{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;background:rgba(239,68,68,0.9);border:none;color:#fff;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .thumb-nm{position:absolute;bottom:0;left:0;right:0;background:rgba(30,33,64,0.75);font-size:10px;color:#fff;padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+  </style>
+</head>
+<body>
+<nav><div class="nav-inner">
+  <a href="index.html" class="logo">&#128196; File<span>Tools</span></a>
+  <a href="index.html" class="nav-back">&#8592; All tools</a>
+</div></nav>
+
+<div class="page">
+  <div class="page-header">
+    <div class="page-chip" style="background:var(--amber-light);color:var(--amber)">&#128444; Image Tool</div>
+    <h1>Image to PDF</h1>
+    <p class="page-sub">Add one or more images and we'll convert them into a single PDF. Great for turning phone photos into a shareable document. Free and private.</p>
+  </div>
+
+  <div class="dropzone" id="dz" onclick="document.getElementById('fi').click()"
+    ondragover="ev(event,'drag')" ondragleave="ev(event,'')" ondrop="onDrop(event)">
+    <span class="dz-emoji">&#128444;</span>
+    <div class="dz-title">Drop your images here</div>
+    <div class="dz-hint">JPG, PNG, WebP — add as many as you like</div>
+    <span class="dz-btn" style="background:var(--amber);color:#fff">Choose Images</span>
+  </div>
+  <input type="file" id="fi" accept="image/jpeg,image/png,image/webp" multiple style="display:none" onchange="addImgs(this.files)"/>
+
+  <div class="img-grid" id="imgGrid"></div>
+
+  <div class="settings-card" id="sc" style="display:none">
+    <h3>&#9881; PDF settings</h3>
+    <div class="setting-row">
+      <span class="setting-label">Page size</span>
+      <div class="tgl-group" id="szG">
+        <button class="tgl on" onclick="setOpt(this,'szG','A4')">A4</button>
+        <button class="tgl" onclick="setOpt(this,'szG','Letter')">Letter</button>
+        <button class="tgl" onclick="setOpt(this,'szG','Fit')">Fit image</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Orientation</span>
+      <div class="tgl-group" id="oriG">
+        <button class="tgl on" onclick="setOpt(this,'oriG','portrait')">Portrait</button>
+        <button class="tgl" onclick="setOpt(this,'oriG','landscape')">Landscape</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Margin</span>
+      <div class="tgl-group" id="mgG">
+        <button class="tgl on" onclick="setOpt(this,'mgG','none')">No margin</button>
+        <button class="tgl" onclick="setOpt(this,'mgG','small')">Small</button>
+        <button class="tgl" onclick="setOpt(this,'mgG','large')">Large</button>
+      </div>
+    </div>
+    <button class="btn-action" style="background:var(--amber);color:#fff;box-shadow:0 4px 20px rgba(245,158,11,0.3)" onclick="convert()">
+      &#128444; Convert to PDF
+    </button>
+  </div>
+
+  <div class="success-box" id="sb">
+    <span class="success-icon">&#127881;</span>
+    <h3>Your PDF is ready!</h3>
+    <p id="sm"></p>
+    <button class="btn-download" id="dlBtn">&#11015; Download PDF</button>
+  </div>
+
+  <div class="ad-slot"><span>&#128083; Advertisement — AdSense goes here</span></div>
+
+  <div class="info-grid">
+    <div class="info-card"><span class="ii">&#128260;</span><h4>Multiple images</h4><p>Add as many photos as you want — each becomes one page in the PDF.</p></div>
+    <div class="info-card"><span class="ii">&#128274;</span><h4>100% Private</h4><p>Everything is done in your browser. Your photos never leave your device.</p></div>
+    <div class="info-card"><span class="ii">&#128203;</span><h4>Flexible layout</h4><p>Choose A4, Letter, or fit-to-image. Portrait or landscape. Margins or full-bleed.</p></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script>
+let images=[],opts={sz:'A4',ori:'portrait',mg:'none'},pdfBytes=null;
+function ev(e,cls){e.preventDefault();document.getElementById('dz').className='dropzone'+(cls?' '+cls:'');}
+function onDrop(e){e.preventDefault();ev(e,'');addImgs(e.dataTransfer.files);}
+function setOpt(btn,grp,val){document.querySelectorAll('#'+grp+' .tgl').forEach(b=>b.classList.remove('on'));btn.classList.add('on');if(grp==='szG')opts.sz=val;else if(grp==='oriG')opts.ori=val;else opts.mg=val;}
+function addImgs(files){[...files].forEach(f=>{if(f.type.startsWith('image/'))images.push(f);});renderGrid();}
+function renderGrid(){
+  const g=document.getElementById('imgGrid');g.innerHTML='';
+  images.forEach((f,i)=>{const d=document.createElement('div');d.className='thumb';const img=document.createElement('img');img.src=URL.createObjectURL(f);const rm=document.createElement('button');rm.className='thumb-rm';rm.innerHTML='&#215;';rm.onclick=()=>{images.splice(i,1);renderGrid();};const nm=document.createElement('div');nm.className='thumb-nm';nm.textContent=f.name;d.append(img,rm,nm);g.appendChild(d);});
+  document.getElementById('sc').style.display=images.length?'block':'none';
+  document.getElementById('sb').style.display='none';
+}
+async function convert(){
+  if(!images.length)return;
+  const btn=document.querySelector('[onclick="convert()"]');btn.textContent='Converting…';btn.disabled=true;
+  const{PDFDocument,PageSizes}=PDFLib;const pdf=await PDFDocument.create();
+  const mg=opts.mg==='none'?0:opts.mg==='small'?20:48;
+  for(const f of images){
+    const ab=await f.arrayBuffer();let img;
+    try{img=f.type==='image/png'?await pdf.embedPng(ab):await pdf.embedJpg(ab);}catch{continue;}
+    let pw,ph;
+    if(opts.sz==='Fit'){pw=img.width+mg*2;ph=img.height+mg*2;}
+    else{const base=opts.sz==='A4'?PageSizes.A4:PageSizes.Letter;[pw,ph]=opts.ori==='landscape'?[base[1],base[0]]:base;}
+    const page=pdf.addPage([pw,ph]);const avW=pw-mg*2,avH=ph-mg*2;
+    const sc=Math.min(avW/img.width,avH/img.height);const dw=img.width*sc,dh=img.height*sc;
+    page.drawImage(img,{x:mg+(avW-dw)/2,y:mg+(avH-dh)/2,width:dw,height:dh});
+  }
+  pdfBytes=await pdf.save();btn.textContent='&#128444; Convert to PDF';btn.disabled=false;
+  const sb=document.getElementById('sb');sb.style.display='block';
+  document.getElementById('sm').textContent=`${images.length} image${images.length>1?'s':''} converted — ${(pdfBytes.length/1024).toFixed(1)} KB`;
+  document.getElementById('dlBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pdfBytes],{type:'application/pdf'}));a.download='images.pdf';a.click();};
+}
+</script>
+</body></html>
